@@ -1,0 +1,83 @@
+First Practical Project Deployment
+==================================
+
+1) Create Network in AWS
+   a) VPC, b) subnet, c) internet-gateway, subnet-associate,
+      route-rule configuration., security-group creation. 	  
+   d) vpc-flow-log, e) s3-bucket
+   security-group rules (ingress rules) 
+   
+
+2) Create EC2 Instance
+   with public ip, ssh-key, storage 20gb. 
+   t2-medium (2cpu, 4g Ram) 
+   attached the vpc, subnet and security-group to EC2
+
+
+3) Create a dns record with the ip address of the EC2
+   bought Domain for company
+   created A record with the public ip address of EC2 instance
+   check the propergation with 
+   
+   
+
+4) Download a website template and costumize it. 
+   download from themewagon, any template 
+
+
+5) Use Mobaxterm to upload file to EC2 instance.
+   zip and upload the file to a save folder 
+   
+   after upload we need to unzip 
+   
+   sudo apt install unzip -y 
+   copy the unzip webcontent file to /var/www/html 
+   
+ 
+6) Install Nginx (Web services engine)
+    sudo apt update -y 
+	sudo apt upgrade -y 
+    apt install nginx -y 
+
+    content of nginx located at /var/www/html/
+    remove that default web page or file. 
+
+    rm -rf /var/www/html/index*  
+
+    move the uploaded file to 	
+       
+	   use this command 
+   cp -r webcontent/foldername/* /var/www/html 
+   
+   check the ip address or server url on a browser.
+	
+	
+7) Verify the Domain propagation
+   www.dnschecker.org  
+    enter the server domain name and check if ip address has propergated
+	
+   
+8) Implement TLS security (HTTPS) 
+   Install certbot and configure Https with Letencrypt.
+   certbot and letencrypt
+   
+   systemctl stop nginx
+
+   
+   sudo apt install certbot
+   sudo apt install python3-certbot-nginx -y
+   
+9) Request for certificate on project-one.smartcloud9.online
+   
+   sudo certbot --nginx -d project-one.smartcloud9.online
+   
+   sudo systemctl start nginx
+   if nginx fails, we restart the entire system.    
+
+    if your ip change cos of stop and restart of vm. 
+	update your dns record with the new ip address. 
+	
+10) Test your application.
+
+
+11) Prepare your Documentation.
