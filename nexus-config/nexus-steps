@@ -1,0 +1,106 @@
+#Installting Nexus in Ubuntu 24.04
+#=================================
+
+sudo apt update -y ; sudo apt upgrade -y
+
+sudo apt install openjdk-17-jdk -y
+
+#Download and install Nexus Repository Manager
+
+wget https://download.sonatype.com/nexus/3/nexus-3.95.0-07-linux-x86_64.tar.gz
+
+sudo tar -zxvf nexus-3.95.0-07-linux-x86_64.tar.gz
+
+
+# Create a Nexus user (modify as needed for password input)
+sudo useradd -m -s /bin/bash -U nexus
+
+# Set password for the Nexus user password: nexus123 
+#Change with your own password
+echo "nexus:nexus123" | sudo chpasswd
+
+# Add the Nexus to sudoers file with no password
+sudo sed -i '$ a nexus ALL=(ALL) NOPASSWD:ALL' /etc/sudoers
+
+sudo chown -R nexus:nexus "$nexus_version"
+sudo chown -R nexus:nexus sonatype-work
+
+# Configure the nexus.rc
+nano /opt/nexus/bin/nexus.rc
+run_as_user="nexus"
+
+Configure Nexus VMOption
+nano /opt/nexus/bin/nexus.vmoptions
+
+-Xms1024m
+-Xmx1024m
+-XX:MaxDirectMemorySize=1024m
+
+# Run Nexus as a Service using Systemd
+nano /etc/systemd/system/nexus.service
+
+[Unit]
+Description=nexus service
+After=network.target
+
+[Service]
+Type=forking
+LimitNOFILE=65536
+ExecStart=/opt/nexus/bin/nexus start
+ExecStop=/opt/nexus/bin/nexus stop
+User=nexus
+Restart=on-abort
+
+[Install]
+WantedBy=multi-user.target
+
+
+system start nexus 
+system enable nexus
+system status nexus
+
+
+## Access Nexus Repository On Web Interface
+Allow port 8081/tcp  on security group
+
+nano /opt/sonartype-work/nexus3/admin.password
+q
+# Install 
+sudo apt update
+sudo apt install nginx certbot python3-certbot-nginx -y
+
+sudo rm /etc/nginx/sites-enabled/default
+
+sudo nano /etc/nginx/sites-available/nexus
+
+server {
+    listen 80;
+    server_name n.smartcloud9.online;
+
+    # Allow large file uploads for artifacts and Docker images
+    client_max_body_size 1G; 
+
+    location / {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Disable buffering to prevent massive artifact upload chunk bottlenecks
+        proxy_buffering off;
+        proxy_request_buffering off;
+    }
+}
+
+sudo ln -s /etc/nginx/sites-available/nexus /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx
+
+sudo certbot --nginx -d n.smartcloud9.online
+
+
+# Configure Nexus to private Listening only 
+sudo nano /sonatype-work/nexus3/etc/nexus.properties
+
+
