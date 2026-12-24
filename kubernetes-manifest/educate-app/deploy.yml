@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edu-deployment
+  namespace: edu
+  labels:
+    app: edu
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: edu
+  template:
+    metadata:
+      labels:
+        app: edu
+    spec:
+      containers:
+      - name: edu
+        image: smartcloud2022/edu:v1
+        ports:
+        - containerPort: 80
